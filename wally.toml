@@ -11,3 +11,6 @@ exclude = ["**"]
 include = ["src", "src/*", "default.project.json", "wally.lock", "wally.toml"]
 
 [dependencies]
+
+[dev-dependencies]
+TestEZ = "roblox/testez@0.4.1"

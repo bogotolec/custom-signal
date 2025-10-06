@@ -1,0 +1,22 @@
+{
+	"name": "tests",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$properties": {
+        "LoadStringEnabled": true
+      },
+      "CustomSignal": {
+        "$path": "../src"
+      },
+      "DevPackages": {
+        "$path": "../DevPackages"
+      }
+    },
+    "TextChatService": {
+      "$properties": {
+        "ChatVersion": "TextChatService"
+      }
+    }
+  }
+}
