@@ -5,4 +5,9 @@ registry = "test"
 [[package]]
 name = "bogotolec/custom-signal"
 version = "0.1.0"
+dependencies = [["TestEZ", "roblox/testez@0.4.1"]]
+
+[[package]]
+name = "roblox/testez"
+version = "0.4.1"
 dependencies = []
