@@ -126,7 +126,7 @@ return function()
 			local signal = CustomSignal.new()
 
 			local result = 0
-			for i = 1, ONCES do
+			for _ = 1, ONCES do
 				signal:Once(function(arg)
 					result += arg
 				end)
@@ -143,7 +143,7 @@ return function()
 			local signal = CustomSignal.new()
 
 			local result = 0
-			for i = 1, ONCES_2 do
+			for _ = 1, ONCES_2 do
 				signal:Once(function(arg)
 					result += arg
 				end)
