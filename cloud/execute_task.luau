@@ -19,6 +19,7 @@
 
 local fs = require("@lune/fs")
 local net = require("@lune/net")
+local serde = require("@lune/serde")
 local process = require("@lune/process")
 local task = require("@lune/task")
 
@@ -62,7 +63,7 @@ local function uploadPlaceFile(universeId: number, placeId: number, placeFile: s
 
 	if response.ok then
 		print("Place file upload succeeded", response.body)
-		return net.jsonDecode(response.body)["versionNumber"]
+		return serde.decode("json", response.body)["versionNumber"]
 	else
 		error(
 			`uploadPlaceFile failed: {response.statusCode} - {response.statusMessage}: {response.body}`
@@ -83,7 +84,7 @@ local function createTask(
 			["Content-Type"] = "application/json",
 			["X-API-Key"] = ROBLOX_API_KEY,
 		},
-		body = net.jsonEncode({
+		body = serde.encode("json", {
 			script = scriptContents,
 		}),
 	})
@@ -92,7 +93,7 @@ local function createTask(
 		error(`Create task request failed: {response.body}`)
 	end
 
-	return net.jsonDecode(response.body)
+	return serde.decode("json", response.body)
 end
 
 local function pollForTaskCompletion(taskPath: string)
@@ -111,7 +112,7 @@ local function pollForTaskCompletion(taskPath: string)
 			error(`Poll task completion failed: {response.body}`)
 		end
 
-		local cloudTask = net.jsonDecode(response.body)
+		local cloudTask = serde.decode("json", response.body)
 		if cloudTask.state ~= "PROCESSING" then
 			return cloudTask
 		else
@@ -135,7 +136,7 @@ local function getTaskLogs(taskPath: string)
 	end
 
 	return table.concat(
-		net.jsonDecode(response.body).luauExecutionSessionTaskLogs[1].messages,
+		serde.decode("json", response.body).luauExecutionSessionTaskLogs[1].messages,
 		"\n"
 	)
 end
