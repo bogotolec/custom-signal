@@ -154,7 +154,7 @@ local function runLuauTask(
 	local logs = getTaskLogs(cloudTask.path)
 
 	print(logs)
-	print(cloudTask)
+	-- print(cloudTask)
 
 	if cloudTask.state == "COMPLETE" then
 		print("Luau task completed successfully")
