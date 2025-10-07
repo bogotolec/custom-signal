@@ -10,6 +10,7 @@
     "stylua.targetReleaseVersion": "latest",
     "luau-lsp.ignoreGlobs": [
         "DevPackages/**",
-        "test/**"
+        "test/**",
+        "cloud/**"
     ],
 }
