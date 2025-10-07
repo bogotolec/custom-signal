@@ -1,2 +1,2 @@
 std = "roblox+testez"
-ignore = ["cloud/**"]
+exclude = ["cloud/**"]
