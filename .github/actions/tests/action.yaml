@@ -26,7 +26,7 @@ runs:
     shell: bash
 
   - name: Run tests task
-    run: lune run cloud/execute_task.luau test/run.lua
+    run: lune run cloud/execute_task.luau test.rbxl test/run.lua
     shell: bash
     env:
         ROBLOX_API_KEY: ${{ inputs.ROBLOX_TEST_API_KEY }}
