@@ -17,6 +17,10 @@ runs:
     with:
         token: ${{ inputs.GITHUB_TOKEN }}
 
+  - name: Install wally packages
+    run: wally install
+    shell: bash
+
   - name: Build test place
     run: rojo build -o test.rbxl test/default.project.json
     shell: bash
