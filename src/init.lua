@@ -129,7 +129,7 @@ function CustomSignal.Once<T...>(
 	self: CustomSignal<T...>,
 	func: (T...) -> ()
 ): Types.CustomConnection<T...>
-	self._onceCnt = ((self._onceCnt or 0) + 1) % 100000
+	self._onceCnt = ((self._onceCnt or 0) + 1) % 10000000
 	self._onceConnections[self._onceCnt] = func
 
 	local connection = CustomConnection.new(self, self._onceCnt, true)
