@@ -43,8 +43,7 @@ local function flushEvents<T...>(self: CustomSignal<T...>)
 	if next(self._storedEvents) then
 		while
 			self._storePopIndex ~= self._storePushIndex
-			and next(self._connections)
-			and next(self._onceConnections)
+			and (next(self._connections) or next(self._onceConnections))
 		do
 			fireToAllConnections(self, table.unpack(self._storedEvents[self._storePopIndex]))
 			self._storedEvents[self._storePopIndex] = nil
