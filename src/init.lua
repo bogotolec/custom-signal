@@ -6,13 +6,13 @@ CustomSignal.__index = CustomSignal
 local Types = require(script.CustomSignalTypes)
 local CustomConnection = require(script.CustomConnection)
 
-export type CustomSignal<T...> = Types.CustomSignal<T...>
+export type PrivateCustomSignal<T...> = Types.PrivateCustomSignal<T...>
 
 --[=[
 	Creates a new instance of `CustomSignal`,
 	which has the same interface as `BindableEvent`.
 ]=]
-function CustomSignal.new<T...>(): CustomSignal<T...>
+function CustomSignal.new<T...>(): Types.PublicCustomSignal<T...>
 	local self = {
 		_storedEvents = {},
 		_storePopIndex = 1,
@@ -24,7 +24,7 @@ function CustomSignal.new<T...>(): CustomSignal<T...>
 	return signal
 end
 
-function fireToAllConnections<T...>(self: CustomSignal<T...>, ...: T...)
+function fireToAllConnections<T...>(self: PrivateCustomSignal<T...>, ...: T...)
 	local connection = self._headConnection
 	while connection do
 		connection._func(...)
@@ -39,7 +39,7 @@ function fireToAllConnections<T...>(self: CustomSignal<T...>, ...: T...)
 	end
 end
 
-local function flushEvents<T...>(self: CustomSignal<T...>)
+local function flushEvents<T...>(self: PrivateCustomSignal<T...>)
 	if next(self._storedEvents) then
 		while
 			self._storePopIndex ~= self._storePushIndex
@@ -52,7 +52,7 @@ local function flushEvents<T...>(self: CustomSignal<T...>)
 	end
 end
 
-local function storeEvent<T...>(self: CustomSignal<T...>, ...: T...)
+local function storeEvent<T...>(self: PrivateCustomSignal<T...>, ...: T...)
 	self._storedEvents[self._storePushIndex] = table.pack(...)
 	self._storePushIndex += 1
 end
@@ -71,9 +71,9 @@ end
 	events.
 ]=]
 function CustomSignal.Connect<T...>(
-	self: CustomSignal<T...>,
+	self: PrivateCustomSignal<T...>,
 	func: (T...) -> ()
-): Types.CustomConnection<T...>
+): Types.PublicCustomConnection<T...>
 	local newConnection = CustomConnection.new(func, self, self._tailConnection)
 	if self._tailConnection then
 		self._tailConnection._nextConnection = newConnection
@@ -90,26 +90,12 @@ function CustomSignal.Connect<T...>(
 end
 
 --[=[
-	`Deprecated`
-
-	TODO make the method private
-]=]
-function CustomSignal:_Disconnect(index: number): boolean
-	if self._connections[index] then
-		self._connections[index] = nil
-		return true
-	end
-
-	return false
-end
-
---[=[
 	Invokes all connected functions with provided arguments.
 	If there is no connected functions yet, stores arguments
 	and invokes newly created connection with such arguments
 	immediately.
 ]=]
-function CustomSignal.Fire<T...>(self: CustomSignal<T...>, ...: T...)
+function CustomSignal.Fire<T...>(self: PrivateCustomSignal<T...>, ...: T...)
 	if self._headConnection or self._headOnceConnection then
 		fireToAllConnections(self, ...)
 	else
@@ -131,9 +117,9 @@ end
 	events.
 ]=]
 function CustomSignal.Once<T...>(
-	self: CustomSignal<T...>,
+	self: PrivateCustomSignal<T...>,
 	func: (T...) -> ()
-): Types.CustomConnection<T...>
+): Types.PublicCustomConnection<T...>
 	local newConnection = CustomConnection.new(func, self, self._tailConnection)
 	if self._tailOnceConnection then
 		self._tailOnceConnection._nextConnection = newConnection
@@ -147,20 +133,6 @@ function CustomSignal.Once<T...>(
 	flushEvents(self)
 
 	return newConnection
-end
-
---[=[
-	`Deprecated`
-
-	TODO make the method private
-]=]
-function CustomSignal:_DisconnectOnce(index: number): boolean
-	if self._onceConnections[index] then
-		self._onceConnections[index] = nil
-		return true
-	end
-
-	return false
 end
 
 return CustomSignal

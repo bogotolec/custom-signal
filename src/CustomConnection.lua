@@ -2,14 +2,14 @@
 
 local Types = require(script.Parent.CustomSignalTypes)
 
-export type CustomConnection<T...> = Types.CustomConnection<T...>
+type CustomConnection<T...> = Types.PrivateCustomConnection<T...>
 
 local CustomConnection = {}
 CustomConnection.__index = CustomConnection
 
 function CustomConnection.new<T...>(
 	func: (T...) -> (),
-	signal: Types.CustomSignal<T...>,
+	signal: Types.PrivateCustomSignal<T...>,
 	previousConnection: CustomConnection<T...>?
 ): CustomConnection<T...>
 	local self = {
