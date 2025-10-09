@@ -90,20 +90,6 @@ function CustomSignal.Connect<T...>(
 end
 
 --[=[
-	`Deprecated`
-
-	TODO make the method private
-]=]
-function CustomSignal:_Disconnect(index: number): boolean
-	if self._connections[index] then
-		self._connections[index] = nil
-		return true
-	end
-
-	return false
-end
-
---[=[
 	Invokes all connected functions with provided arguments.
 	If there is no connected functions yet, stores arguments
 	and invokes newly created connection with such arguments
@@ -147,20 +133,6 @@ function CustomSignal.Once<T...>(
 	flushEvents(self)
 
 	return newConnection
-end
-
---[=[
-	`Deprecated`
-
-	TODO make the method private
-]=]
-function CustomSignal:_DisconnectOnce(index: number): boolean
-	if self._onceConnections[index] then
-		self._onceConnections[index] = nil
-		return true
-	end
-
-	return false
 end
 
 return CustomSignal

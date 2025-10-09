@@ -12,10 +12,8 @@ export type CustomSignal<T...> = typeof(setmetatable({}, {})) & {
 	_storePushIndex: number,
 
 	Connect: (CustomSignal<T...>, (T...) -> ()) -> number,
-	_Disconnect: (CustomSignal<T...>, index: number) -> boolean,
 
 	Once: (CustomSignal<T...>, (T...) -> ()) -> number,
-	_DisconnectOnce: (CustomSignal<T...>, index: number) -> boolean,
 
 	Fire: (CustomSignal<T...>, T...) -> (),
 }
