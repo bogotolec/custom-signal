@@ -1,9 +1,11 @@
 --!strict
 
 export type CustomSignal<T...> = typeof(setmetatable({}, {})) & {
-	_connections: { (T...) -> () },
-	_onceConnections: { (T...) -> () },
-	_onceCnt: number,
+	_headConnection: CustomConnection<T...>?,
+	_headOnceConnection: CustomConnection<T...>?,
+
+	_tailConnection: CustomConnection<T...>?,
+	_tailOnceConnection: CustomConnection<T...>?,
 
 	_storedEvents: { typeof(table.pack(...)) },
 	_storePopIndex: number,
@@ -19,8 +21,10 @@ export type CustomSignal<T...> = typeof(setmetatable({}, {})) & {
 }
 
 export type CustomConnection<T...> = typeof(setmetatable({}, {})) & {
+	_func: (T...) -> (),
 	_signal: CustomSignal<T...>,
-	_index: number,
+	_prevConnection: CustomConnection<T...>?,
+	_nextConnection: CustomConnection<T...>?,
 
 	Disconnect: (CustomConnection<T...>) -> boolean,
 }

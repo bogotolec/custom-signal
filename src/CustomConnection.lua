@@ -8,14 +8,14 @@ local CustomConnection = {}
 CustomConnection.__index = CustomConnection
 
 function CustomConnection.new<T...>(
+	func: (T...) -> (),
 	signal: Types.CustomSignal<T...>,
-	index: number,
-	isOnce: boolean
+	previousConnection: CustomConnection<T...>?
 ): CustomConnection<T...>
 	local self = {
+		_func = func,
 		_signal = signal,
-		_index = index,
-		_isOnce = isOnce,
+		_prevConnection = previousConnection,
 	}
 
 	local connection = setmetatable(self :: any, CustomConnection)
@@ -23,22 +23,24 @@ function CustomConnection.new<T...>(
 	return connection
 end
 
-function CustomConnection:Disconnect<T...>(): boolean
-	if self._signal and self._index then
-		local signal: Types.CustomSignal<T...> = self._signal
-		local index = self._index
-
-		self._signal = nil :: any
-		self._index = nil :: any
-
-		if self._isOnce then
-			return signal:_DisconnectOnce(index)
-		else
-			return signal:_Disconnect(index)
-		end
+function CustomConnection.Disconnect<T...>(self: CustomConnection<T...>): boolean
+	if self._nextConnection then
+		self._nextConnection._prevConnection = self._prevConnection
 	end
 
-	return false
+	if self._prevConnection then
+		self._prevConnection._nextConnection = self._nextConnection
+	end
+
+	if self._signal._headConnection == self then
+		self._signal._headConnection = self._nextConnection
+	end
+
+	if self._signal._headOnceConnection == self then
+		self._signal._headOnceConnection = self._nextConnection
+	end
+
+	return true
 end
 
 return CustomConnection
