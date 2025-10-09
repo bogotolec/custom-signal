@@ -14,10 +14,6 @@ export type CustomSignal<T...> = Types.CustomSignal<T...>
 ]=]
 function CustomSignal.new<T...>(): CustomSignal<T...>
 	local self = {
-		_connections = {},
-		_onceConnections = {},
-		_onceCnt = 0,
-
 		_storedEvents = {},
 		_storePopIndex = 1,
 		_storePushIndex = 1,
@@ -29,21 +25,25 @@ function CustomSignal.new<T...>(): CustomSignal<T...>
 end
 
 function fireToAllConnections<T...>(self: CustomSignal<T...>, ...: T...)
-	for _, connection in pairs(self._connections) do
-		connection(...)
+	local connection = self._headConnection
+	while connection do
+		connection._func(...)
+		connection = connection._nextConnection
 	end
 
-	for _, connection in pairs(self._onceConnections) do
-		connection(...)
+	local onceConnection = self._headOnceConnection
+	while onceConnection do
+		onceConnection._func(...)
+		onceConnection:Disconnect()
+		onceConnection = onceConnection._nextConnection
 	end
-	table.clear(self._onceConnections)
 end
 
 local function flushEvents<T...>(self: CustomSignal<T...>)
 	if next(self._storedEvents) then
 		while
 			self._storePopIndex ~= self._storePushIndex
-			and (next(self._connections) or next(self._onceConnections))
+			and (self._headConnection or self._headOnceConnection)
 		do
 			fireToAllConnections(self, table.unpack(self._storedEvents[self._storePopIndex]))
 			self._storedEvents[self._storePopIndex] = nil
@@ -74,13 +74,19 @@ function CustomSignal.Connect<T...>(
 	self: CustomSignal<T...>,
 	func: (T...) -> ()
 ): Types.CustomConnection<T...>
-	local pos = #self._connections + 1
-	self._connections[pos] = func
+	local newConnection = CustomConnection.new(func, self, self._tailConnection)
+	if self._tailConnection then
+		self._tailConnection._nextConnection = newConnection
+	end
 
-	local connection = CustomConnection.new(self, pos, false)
+	if not self._headConnection then
+		self._headConnection = newConnection
+	end
+	self._tailConnection = newConnection
+
 	flushEvents(self)
 
-	return connection
+	return newConnection
 end
 
 --[=[
@@ -104,7 +110,7 @@ end
 	immediately.
 ]=]
 function CustomSignal.Fire<T...>(self: CustomSignal<T...>, ...: T...)
-	if next(self._connections) or next(self._onceConnections) then
+	if self._headConnection or self._headOnceConnection then
 		fireToAllConnections(self, ...)
 	else
 		storeEvent(self, ...)
@@ -128,13 +134,19 @@ function CustomSignal.Once<T...>(
 	self: CustomSignal<T...>,
 	func: (T...) -> ()
 ): Types.CustomConnection<T...>
-	self._onceCnt = ((self._onceCnt or 0) + 1) % 10000000
-	self._onceConnections[self._onceCnt] = func
+	local newConnection = CustomConnection.new(func, self, self._tailConnection)
+	if self._tailOnceConnection then
+		self._tailOnceConnection._nextConnection = newConnection
+	end
 
-	local connection = CustomConnection.new(self, self._onceCnt, true)
+	if not self._headOnceConnection then
+		self._headOnceConnection = newConnection
+	end
+	self._tailOnceConnection = newConnection
+
 	flushEvents(self)
 
-	return connection
+	return newConnection
 end
 
 --[=[
