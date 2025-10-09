@@ -1,30 +1,32 @@
 --!strict
 
-export type CustomSignal<T...> = typeof(setmetatable({}, {})) & {
-	_headConnection: CustomConnection<T...>?,
-	_headOnceConnection: CustomConnection<T...>?,
+export type PublicCustomSignal<T...> = typeof(setmetatable({}, {})) & {
+	Connect: (PublicCustomSignal<T...>, (T...) -> ()) -> PublicCustomConnection<T...>,
+	Once: (PublicCustomSignal<T...>, (T...) -> ()) -> PublicCustomConnection<T...>,
+	Fire: (PublicCustomSignal<T...>, T...) -> (),
+}
 
-	_tailConnection: CustomConnection<T...>?,
-	_tailOnceConnection: CustomConnection<T...>?,
+export type PrivateCustomSignal<T...> = PublicCustomSignal<T...> & {
+	_headConnection: PrivateCustomConnection<T...>?,
+	_headOnceConnection: PrivateCustomConnection<T...>?,
+
+	_tailConnection: PrivateCustomConnection<T...>?,
+	_tailOnceConnection: PrivateCustomConnection<T...>?,
 
 	_storedEvents: { typeof(table.pack(...)) },
 	_storePopIndex: number,
 	_storePushIndex: number,
-
-	Connect: (CustomSignal<T...>, (T...) -> ()) -> number,
-
-	Once: (CustomSignal<T...>, (T...) -> ()) -> number,
-
-	Fire: (CustomSignal<T...>, T...) -> (),
 }
 
-export type CustomConnection<T...> = typeof(setmetatable({}, {})) & {
-	_func: (T...) -> (),
-	_signal: CustomSignal<T...>,
-	_prevConnection: CustomConnection<T...>?,
-	_nextConnection: CustomConnection<T...>?,
+export type PublicCustomConnection<T...> = typeof(setmetatable({}, {})) & {
+	Disconnect: (PublicCustomConnection<T...>) -> boolean,
+}
 
-	Disconnect: (CustomConnection<T...>) -> boolean,
+export type PrivateCustomConnection<T...> = PublicCustomConnection<T...> & {
+	_func: (T...) -> (),
+	_signal: PrivateCustomSignal<T...>,
+	_prevConnection: PrivateCustomConnection<T...>?,
+	_nextConnection: PrivateCustomConnection<T...>?,
 }
 
 return {}
