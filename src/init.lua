@@ -120,7 +120,7 @@ function CustomSignal.Once<T...>(
 	self: PrivateCustomSignal<T...>,
 	func: (T...) -> ()
 ): Types.PublicCustomConnection<T...>
-	local newConnection = CustomConnection.new(func, self, self._tailConnection)
+	local newConnection = CustomConnection.new(func, self, self._tailOnceConnection)
 	if self._tailOnceConnection then
 		self._tailOnceConnection._nextConnection = newConnection
 	end
