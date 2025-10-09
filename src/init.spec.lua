@@ -143,15 +143,14 @@ return function()
 			local signal = CustomSignal.new()
 
 			local result = 0
-			for _ = 1, ONCES_2 do
+			for i = 1, ONCES_2 do
 				signal:Once(function(arg)
 					result += arg
 				end)
 				signal:Fire(1)
-				signal:Fire(2)
-			end
 
-			expect(result).to.be.equal(ONCES)
+				expect(result).to.be.equal(i)
+			end
 		end)
 
 		it(`11. Should store event if :Fire() is called before :Connect()`, function()

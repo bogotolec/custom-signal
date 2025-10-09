@@ -43,8 +43,7 @@ local function flushEvents<T...>(self: CustomSignal<T...>)
 	if next(self._storedEvents) then
 		while
 			self._storePopIndex ~= self._storePushIndex
-			and next(self._connections)
-			and next(self._onceConnections)
+			and (next(self._connections) or next(self._onceConnections))
 		do
 			fireToAllConnections(self, table.unpack(self._storedEvents[self._storePopIndex]))
 			self._storedEvents[self._storePopIndex] = nil
@@ -129,7 +128,7 @@ function CustomSignal.Once<T...>(
 	self: CustomSignal<T...>,
 	func: (T...) -> ()
 ): Types.CustomConnection<T...>
-	self._onceCnt = ((self._onceCnt or 0) + 1) % 100000
+	self._onceCnt = ((self._onceCnt or 0) + 1) % 10000000
 	self._onceConnections[self._onceCnt] = func
 
 	local connection = CustomConnection.new(self, self._onceCnt, true)
