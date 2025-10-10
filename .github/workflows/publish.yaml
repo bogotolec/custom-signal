@@ -14,17 +14,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  style:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Styling
-        uses: ./.github/actions/style
-        with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
   wally-publish:
     runs-on: ubuntu-latest
     steps:

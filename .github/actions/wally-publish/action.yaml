@@ -18,7 +18,7 @@ runs:
         token: ${{ inputs.GITHUB_TOKEN }}
 
   - name: Wally login
-    run: wally login --token = ${{ inputs.WALLY_TOKEN }}
+    run: wally login --token ${{ inputs.WALLY_TOKEN }}
     shell: bash
 
   - name: Publish
