@@ -13,11 +13,7 @@ export type PrivateCustomSignal<T...> = Types.PrivateCustomSignal<T...>
 	which has the same interface as `BindableEvent`.
 ]=]
 function CustomSignal.new<T...>(): Types.PublicCustomSignal<T...>
-	local self = {
-		_storedEvents = {},
-		_storePopIndex = 1,
-		_storePushIndex = 1,
-	}
+	local self = {}
 
 	local signal = setmetatable(self :: any, CustomSignal)
 
@@ -40,21 +36,33 @@ function fireToAllConnections<T...>(self: PrivateCustomSignal<T...>, ...: T...)
 end
 
 local function flushEvents<T...>(self: PrivateCustomSignal<T...>)
-	if next(self._storedEvents) then
-		while
-			self._storePopIndex ~= self._storePushIndex
-			and (self._headConnection or self._headOnceConnection)
-		do
-			fireToAllConnections(self, table.unpack(self._storedEvents[self._storePopIndex]))
-			self._storedEvents[self._storePopIndex] = nil
-			self._storePopIndex += 1
+	while self._headEvent and (self._headConnection or self._headOnceConnection) do
+		local event = self._headEvent
+		fireToAllConnections(self, table.unpack(event._event))
+
+		self._headEvent = event._next
+		event._next = nil
+		table.clear(event)
+
+		if not self._headEvent then
+			self._tailEvent = nil
 		end
 	end
 end
 
 local function storeEvent<T...>(self: PrivateCustomSignal<T...>, ...: T...)
-	self._storedEvents[self._storePushIndex] = table.pack(...)
-	self._storePushIndex += 1
+	local newEvent: Types.StoredEvent<T...> = {
+		_event = table.pack(...),
+	}
+	if self._tailEvent then
+		self._tailEvent._next = newEvent
+	end
+
+	if not self._headEvent then
+		self._headEvent = newEvent
+	end
+
+	self._tailEvent = newEvent
 end
 
 --[=[
