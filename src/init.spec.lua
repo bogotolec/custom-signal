@@ -257,5 +257,195 @@ return function()
 
 			expect(resultOnce).to.be.equal(2)
 		end)
+
+		it(`17. Should disconnect connections`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local connection = signal:Connect(function(arg)
+				result = arg
+			end)
+
+			signal:Fire(1)
+			connection:Disconnect()
+			signal:Fire(2)
+
+			expect(result).to.be.equal(1)
+		end)
+
+		it(`18. Should store events after disconnections`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local connection = signal:Connect(function(arg)
+				result = arg
+			end)
+
+			signal:Fire(1)
+			connection:Disconnect()
+			expect(result).to.be.equal(1)
+
+			signal:Fire(2)
+			connection = signal:Connect(function(arg)
+				result = arg
+			end)
+			expect(result).to.be.equal(2)
+		end)
+
+		it(`19. Should disconnect first event in sequence`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local CONNECTIONS_AMOUNT = 20
+			local connections = {}
+
+			for i = 1, CONNECTIONS_AMOUNT do
+				local add = i
+				local connection = signal:Connect(function()
+					result += add
+				end)
+				table.insert(connections, connection)
+			end
+
+			connections[1]:Disconnect()
+			signal:Fire()
+
+			expect(result).to.be.equal(CONNECTIONS_AMOUNT * (CONNECTIONS_AMOUNT + 1) / 2 - 1)
+		end)
+
+		it(`20. Should disconnect last event in sequence`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local CONNECTIONS_AMOUNT = 20
+			local connections = {}
+
+			for i = 1, CONNECTIONS_AMOUNT do
+				local add = i
+				local connection = signal:Connect(function()
+					result += add
+				end)
+				table.insert(connections, connection)
+			end
+
+			connections[CONNECTIONS_AMOUNT]:Disconnect()
+			signal:Fire()
+			expect(result).to.be.equal(CONNECTIONS_AMOUNT * (CONNECTIONS_AMOUNT - 1) / 2)
+		end)
+
+		it(`21. Should disconnect middle event in sequence`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local CONNECTIONS_AMOUNT = 20
+			local connections = {}
+
+			for i = 1, CONNECTIONS_AMOUNT do
+				local add = i
+				local connection = signal:Connect(function()
+					result += add
+				end)
+				table.insert(connections, connection)
+			end
+
+			local MIDDLE = 5
+			connections[MIDDLE]:Disconnect()
+			signal:Fire()
+			expect(result).to.be.equal(CONNECTIONS_AMOUNT * (CONNECTIONS_AMOUNT + 1) / 2 - MIDDLE)
+		end)
+
+		it(`22. Should disconnect :Once connections`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local connection = signal:Once(function(arg)
+				result = arg
+			end)
+
+			connection:Disconnect()
+			signal:Fire(1)
+
+			expect(result).to.be.equal(0)
+		end)
+
+		it(`23. Should store events after :Once disconnections`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local connection = signal:Connect(function(arg)
+				result = arg
+			end)
+
+			connection:Disconnect()
+			signal:Fire(1)
+			expect(result).to.be.equal(0)
+
+			connection = signal:Connect(function(arg)
+				result = arg
+			end)
+			expect(result).to.be.equal(1)
+		end)
+
+		it(`24. Should disconnect first event in :Once sequence`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local CONNECTIONS_AMOUNT = 20
+			local connections = {}
+
+			for i = 1, CONNECTIONS_AMOUNT do
+				local add = i
+				local connection = signal:Once(function()
+					result += add
+				end)
+				table.insert(connections, connection)
+			end
+
+			connections[1]:Disconnect()
+			signal:Fire()
+
+			expect(result).to.be.equal(CONNECTIONS_AMOUNT * (CONNECTIONS_AMOUNT + 1) / 2 - 1)
+		end)
+
+		it(`25. Should disconnect last event in :Once sequence`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local CONNECTIONS_AMOUNT = 20
+			local connections = {}
+
+			for i = 1, CONNECTIONS_AMOUNT do
+				local add = i
+				local connection = signal:Once(function()
+					result += add
+				end)
+				table.insert(connections, connection)
+			end
+
+			connections[CONNECTIONS_AMOUNT]:Disconnect()
+			signal:Fire()
+			expect(result).to.be.equal(CONNECTIONS_AMOUNT * (CONNECTIONS_AMOUNT - 1) / 2)
+		end)
+
+		it(`26. Should disconnect middle event in :Once sequence`, function()
+			local signal = CustomSignal.new()
+			local result = 0
+
+			local CONNECTIONS_AMOUNT = 20
+			local connections = {}
+
+			for i = 1, CONNECTIONS_AMOUNT do
+				local add = i
+				local connection = signal:Once(function()
+					result += add
+				end)
+				table.insert(connections, connection)
+			end
+
+			local MIDDLE = 5
+			connections[MIDDLE]:Disconnect()
+			signal:Fire()
+			expect(result).to.be.equal(CONNECTIONS_AMOUNT * (CONNECTIONS_AMOUNT + 1) / 2 - MIDDLE)
+		end)
 	end)
 end
