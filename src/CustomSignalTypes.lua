@@ -6,6 +6,11 @@ export type PublicCustomSignal<T...> = typeof(setmetatable({}, {})) & {
 	Fire: (PublicCustomSignal<T...>, T...) -> (),
 }
 
+export type StoredEvent<T...> = {
+	_event: typeof(table.pack(...)),
+	_next: StoredEvent<T...>?,
+}
+
 export type PrivateCustomSignal<T...> = PublicCustomSignal<T...> & {
 	_headConnection: PrivateCustomConnection<T...>?,
 	_headOnceConnection: PrivateCustomConnection<T...>?,
@@ -13,9 +18,8 @@ export type PrivateCustomSignal<T...> = PublicCustomSignal<T...> & {
 	_tailConnection: PrivateCustomConnection<T...>?,
 	_tailOnceConnection: PrivateCustomConnection<T...>?,
 
-	_storedEvents: { typeof(table.pack(...)) },
-	_storePopIndex: number,
-	_storePushIndex: number,
+	_headEvent: StoredEvent<T...>?,
+	_tailEvent: StoredEvent<T...>?,
 }
 
 export type PublicCustomConnection<T...> = typeof(setmetatable({}, {})) & {
