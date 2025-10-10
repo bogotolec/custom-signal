@@ -4,6 +4,13 @@ on:
   release:
     types: 
       - published
+  pull_request:
+    branches:
+      - main
+    types: 
+      - opened
+      - reopened
+      - synchronize
   workflow_dispatch:
 
 jobs:
