@@ -1,6 +1,12 @@
 <div align="center">
   <h1>custom-signal</h1>
   <p>
+    <a href="https://github.com/bogotolec/custom-signal/releases/latest">
+      <img src="https://img.shields.io/github/v/release/bogotolec/custom-signal.svg" alt="Latest release" />
+    </a>
+    <a href="https://github.com/bogotolec/custom-signal/actions">
+      <img src="https://github.com/bogotolec/custom-signal/actions/workflows/publish.yaml/badge.svg" alt="Build and release status" />
+    </a>
     <a href="https://github.com/bogotolec/custom-signal/actions">
       <img src="https://github.com/bogotolec/custom-signal/actions/workflows/ci.yaml/badge.svg" alt="Build and release status" />
     </a>
@@ -19,6 +25,23 @@ Be careful with functions you connect, you might accidentally lock the calling t
 ### 2. Pass variables by reference
 Tables you pass as arguments to `signal:Fire(...)` might be changed by connected handlers.
 You can use it to retrieve a result of calling several handlers one by one.
+
+## Installation
+
+### Using wally
+
+Custom Signal can be added as a dependency in [Wally](https://wally.run/) project:
+
+```toml
+[dependencies]
+CustomSignal = "bogotolec/custom-signal@0.1.0"
+```
+
+### Downloading from releases
+
+1. Go to [releases page](https://github.com/bogotolec/custom-signal/releases/)
+2. Download CustomSignal.rbxm of preferred version
+3. Insert the file into project of Roblox Studio
 
 ## Usage
 
