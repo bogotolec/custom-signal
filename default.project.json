@@ -1,5 +1,6 @@
 {
-  "name": "custom-signal",
+  "name": "CustomSignal",
+  "globIgnorePaths": ["**.spec.luau"],
   "tree": {
     "$path": "src"
   }

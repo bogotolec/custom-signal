@@ -13,5 +13,15 @@
                 "isDefault": false
             }
         },
+        {
+            "label": "Build CustomSignal.rbxm",
+            "type": "shell",
+            "command": "rojo build default.project.json -o CustomSignal.rbxm",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            }
+        },
     ]
 }
