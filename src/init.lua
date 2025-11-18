@@ -6,7 +6,10 @@ CustomSignal.__index = CustomSignal
 local Types = require(script.CustomSignalTypes)
 local CustomConnection = require(script.CustomConnection)
 
-export type PrivateCustomSignal<T...> = Types.PrivateCustomSignal<T...>
+type PrivateCustomSignal<T...> = Types.PrivateCustomSignal<T...>
+
+export type CustomSignal<T...> = Types.PublicCustomSignal<T...>
+export type CustomConnection<T...> = Types.PublicCustomConnection<T...>
 
 --[=[
 	Creates a new instance of `CustomSignal`,
