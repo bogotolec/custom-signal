@@ -34,7 +34,7 @@ Custom Signal can be added as a dependency in [Wally](https://wally.run/) projec
 
 ```toml
 [dependencies]
-CustomSignal = "bogotolec/custom-signal@0.1.0"
+CustomSignal = "bogotolec/custom-signal@0.1.1"
 ```
 
 ### Downloading from releases
