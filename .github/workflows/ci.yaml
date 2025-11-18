@@ -10,11 +10,6 @@ on:
       - synchronize
     paths:
       - "src/**"
-  push:
-    branches:
-      - main
-    paths:
-      - "src/**"
   workflow_dispatch:
 
 jobs:
